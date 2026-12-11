@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aimdrill — a 60-second aim warm-up before you queue</title>
+<meta name="description" content="Free browser aim trainer for FPS and Free Fire players. Gridshot, Reflex and Precision drills with live stats and personal bests. No install, no account.">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23c8f04a' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23c8f04a'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="aimdrill home">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="currentColor"/><path d="M16 1v7M16 24v7M1 16h7M24 16h7" stroke="currentColor" stroke-width="3"/></svg>
+    <span>aim<em>drill</em></span>
+  </a>
+  <nav class="topnav">
+    <a href="#drill">Drill</a>
+    <a href="#modes">Modes</a>
+    <a href="#bests">Personal bests</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <span class="topbar-note">free · no account · runs offline</span>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="kicker">Warm up before you queue</p>
+      <h1>Your first fight of the day should not be your warm-up.</h1>
+      <p class="lede">Sixty seconds of aimdrill before a session and your flicks stop feeling like they belong to someone else. Three drills, live stats, personal bests — right in the tab you already have open.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="heroStart" type="button">Start a drill</button>
+        <a class="btn btn-ghost" href="#modes">See the modes</a>
+      </div>
+      <ul class="hero-points">
+        <li>Mouse and touch both work</li>
+        <li>Bests saved on your device only</li>
+        <li>Nothing to install, ever</li>
+      </ul>
+    </div>
+    <div class="hero-card" aria-hidden="true">
+      <div class="hero-card-head"><span>last session</span><span class="hero-grade">A</span></div>
+      <div class="hero-big">2,415</div>
+      <div class="hero-rows">
+        <span>Accuracy <strong>91.2%</strong></span>
+        <span>Hits / sec <strong>1.43</strong></span>
+        <span>Best streak <strong>14</strong></span>
+        <span>Mode <strong>Gridshot · 30s</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="drill" id="drill">
+    <div class="drill-head">
+      <h2>The drill</h2>
+      <p>Pick a mode, set your round, hit start. Clicks that miss count against you — that is the point.</p>
+    </div>
+
+    <div class="drill-layout">
+      <aside class="panel controls" aria-label="Drill settings">
+        <fieldset>
+          <legend>Mode</legend>
+          <div class="segmented" id="modePicker" role="radiogroup" aria-label="Mode">
+            <button type="button" data-mode="gridshot" class="seg is-active" role="radio" aria-checked="true">Gridshot</button>
+            <button type="button" data-mode="reflex" class="seg" role="radio" aria-checked="false">Reflex</button>
+            <button type="button" data-mode="precision" class="seg" role="radio" aria-checked="false">Precision</button>
+          </div>
+          <p class="mode-blurb" id="modeBlurb"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Round length</legend>
+          <div class="segmented" id="durationPicker" role="radiogroup" aria-label="Round length">
+            <button type="button" data-duration="15" class="seg" role="radio" aria-checked="false">15s</button>
+            <button type="button" data-duration="30" class="seg is-active" role="radio" aria-checked="true">30s</button>
+            <button type="button" data-duration="60" class="seg" role="radio" aria-checked="false">60s</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Target size <span class="legend-value" id="sizeValue">56px</span></legend>
+          <input type="range" id="sizeRange" min="32" max="84" step="4" value="56" aria-label="Target size in pixels">
+          <div class="range-scale"><span>small · hard</span><span>large · easy</span></div>
+        </fieldset>
+
+        <label class="toggle">
+          <input type="checkbox" id="soundToggle" checked>
+          <span>Hit sounds</span>
+        </label>
+
+        <button class="btn btn-primary btn-block" id="startBtn" type="button">Start drill</button>
+        <div class="control-row">
+          <button class="btn btn-ghost" id="pauseBtn" type="button" disabled>Pause</button>
+          <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+        </div>
+        <p class="hint">Space starts / pauses. Esc pauses mid-round.</p>
+      </aside>
+
+      <div class="arena-wrap">
+        <div class="stat-strip" aria-live="off">
+          <div class="stat"><span class="stat-label">Time</span><strong id="statTime">30.0</strong></div>
+          <div class="stat"><span class="stat-label">Score</span><strong id="statScore">0</strong></div>
+          <div class="stat"><span class="stat-label">Accuracy</span><strong id="statAcc">—</strong></div>
+          <div class="stat"><span class="stat-label">Hits</span><strong id="statHits">0</strong></div>
+          <div class="stat"><span class="stat-label">Streak</span><strong id="statStreak">0</strong></div>
+          <div class="stat"><span class="stat-label">Hits/sec</span><strong id="statHps">0.00</strong></div>
+        </div>
+        <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+
+        <div class="arena" id="arena" aria-label="Aim arena">
+          <div class="arena-grid" aria-hidden="true"></div>
+          <div class="arena-overlay" id="overlay">
+            <p class="overlay-title" id="overlayTitle">Ready when you are</p>
+            <p class="overlay-sub" id="overlaySub">Targets appear inside this box. Hit them, do not spray the walls.</p>
+            <button class="btn btn-primary" id="overlayBtn" type="button">Start drill</button>
+          </div>
+          <div class="countdown" id="countdown" hidden>3</div>
+        </div>
+        <p class="arena-foot" id="arenaFoot">Personal best for this setup: <strong id="pbInline">no score yet</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="modes" id="modes">
+    <h2>Three drills, three different weaknesses</h2>
+    <div class="mode-grid">
+      <article class="mode-card">
+        <span class="mode-tag">01</span>
+        <h3>Gridshot</h3>
+        <p>Three targets up at once, always. This is raw flick speed and target switching — the closest thing to clearing a squad that pushed you from two sides.</p>
+        <button class="btn btn-ghost mode-start" type="button" data-start-mode="gridshot">Play Gridshot</button>
+      </article>
+      <article class="mode-card">
+        <span class="mode-tag">02</span>
+        <h3>Reflex</h3>
+        <p>One target, random corner of the arena, and the clock starts the moment it appears. Your average reaction time is shown after every round.</p>
+        <button class="btn btn-ghost mode-start" type="button" data-start-mode="reflex">Play Reflex</button>
+      </article>
+      <article class="mode-card">
+        <span class="mode-tag">03</span>
+        <h3>Precision</h3>
+        <p>Two small targets that expire in 1.6 seconds. Slow aim literally disappears in front of you. Built for headshot practice and drag-shot control.</p>
+        <button class="btn btn-ghost mode-start" type="button" data-start-mode="precision">Play Precision</button>
+      </article>
+    </div>
+  </section>
+
+  <section class="bests" id="bests">
+    <div class="bests-head">
+      <h2>Personal bests</h2>
+      <button class="btn btn-ghost" id="clearBests" type="button">Clear saved data</button>
+    </div>
+    <p class="bests-sub">Saved in your browser, per mode + round length + target size. Clearing site data wipes them — there is no cloud copy, by design.</p>
+    <div class="bests-table-wrap">
+      <table class="bests-table">
+        <thead><tr><th>Mode</th><th>Round</th><th>Target</th><th>Best score</th></tr></thead>
+        <tbody id="bestsBody">
+          <tr><td colspan="4" class="empty-cell">No rounds played yet. Your first score lands here.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="history-title">Recent rounds</h3>
+    <ul class="history" id="historyList">
+      <li class="empty-cell">Nothing here yet — finish a round and it shows up.</li>
+    </ul>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2>Questions people actually ask</h2>
+    <details>
+      <summary>Does this actually help in Free Fire / Valorant / CS?</summary>
+      <p>It trains the boring fundamentals — flicking to a target and clicking once, accurately. That transfers. What it does not train is movement, recoil or game sense, so treat it as a warm-up, not a replacement for playing.</p>
+    </details>
+    <details>
+      <summary>Why do misses hurt my score?</summary>
+      <p>Because in a real fight a missed first shot is information for the other player. Score is scaled by accuracy, so spraying fast and missing loses to slightly slower, clean hits. That is deliberate.</p>
+    </details>
+    <details>
+      <summary>What target size should I use?</summary>
+      <p>Start at 56px. When you can hold 90%+ accuracy there, drop 8px at a time. Precision mode already shrinks targets, so keep the slider honest instead of maxing it out.</p>
+    </details>
+    <details>
+      <summary>Is anything uploaded anywhere?</summary>
+      <p>No. There is no server and no analytics. Scores live in your browser's local storage and never leave the device.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>aimdrill — built by <a href="https://github.com/codewithkrrish">Krrish</a></span>
+  <span><a href="https://www.instagram.com/krrishx.ai">Instagram @krrishx.ai</a></span>
+  <span>MIT licensed · fork it, break it, make it yours</span>
+</footer>
+
+<div class="results-backdrop" id="resultsBackdrop" hidden>
+  <div class="results" role="dialog" aria-modal="true" aria-labelledby="resultsTitle">
+    <p class="results-kicker" id="resultsKicker">Round complete</p>
+    <h2 id="resultsTitle">Gridshot · 30s</h2>
+    <div class="results-main">
+      <div class="results-grade" id="resultsGrade">A</div>
+      <div>
+        <div class="results-score" id="resultsScore">0</div>
+        <p class="results-record" id="resultsRecord"></p>
+      </div>
+    </div>
+    <dl class="results-grid">
+      <div><dt>Accuracy</dt><dd id="rAcc">—</dd></div>
+      <div><dt>Hits / misses</dt><dd id="rHits">—</dd></div>
+      <div><dt>Hits per sec</dt><dd id="rHps">—</dd></div>
+      <div><dt>Best streak</dt><dd id="rStreak">—</dd></div>
+      <div><dt>Avg reaction</dt><dd id="rReaction">—</dd></div>
+      <div><dt>Personal best</dt><dd id="rBest">—</dd></div>
+    </dl>
+    <div class="results-actions">
+      <button class="btn btn-primary" id="againBtn" type="button">Run it again</button>
+      <button class="btn btn-ghost" id="copyBtn" type="button">Copy result</button>
+      <button class="btn btn-ghost" id="closeResults" type="button">Close</button>
+    </div>
+    <p class="copy-note" id="copyNote" aria-live="polite"></p>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
