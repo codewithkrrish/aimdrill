@@ -93,4 +93,4 @@ maths is tested without a browser.
 MIT — see [LICENSE](LICENSE). Fork it, reskin it, make your own drill.
 
 Built by [Krrish](https://github.com/codewithkrrish) ·
-[Instagram @krrishx.ai](https://www.instagram.com/krrishx.ai)
+[Instagram @espreesio](https://www.instagram.com/espreesio)
